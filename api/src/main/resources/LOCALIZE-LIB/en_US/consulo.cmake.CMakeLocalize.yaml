@@ -111,6 +111,14 @@ error.failed.run.cmake:
     text: "Failed to run cmake: {0}"
 error.failed.read.file:
     text: "Failed to read {0}: {1}"
+configure.issue.title:
+    text: CMake configure failed
+configure.issue.set.variable:
+    text: "Set a cache variable and reload: {0}"
+configure.issue.add.variable:
+    text: "Choose a path for a cache variable and reload: {0}"
+configure.issue.open.settings:
+    text: Open CMake settings
 
 debug.configuration.type.name:
     text: CMake Script Debugger
@@ -135,6 +143,12 @@ debug.error.failed.start:
 
 build.type.label:
     text: "Build type:"
+cache.variables.label:
+    text: "Cache variables:"
+cache.variables.name.column:
+    text: Name
+cache.variables.value.column:
+    text: Value
 
 run.configuration.type.name:
     text: CMake Application

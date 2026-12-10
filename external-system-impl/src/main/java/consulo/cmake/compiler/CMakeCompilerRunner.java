@@ -136,7 +136,7 @@ public class CMakeCompilerRunner implements CompilerRunner {
                 context.newError(CMakeLocalize.errorFailedWriteQuery(String.valueOf(e.getMessage()))).add();
                 return false;
             }
-            GeneralCommandLine configure = CMakeCommand.configure(buildInfo.sourceDirectory(), buildInfo.buildDirectory(), buildInfo.buildType());
+            GeneralCommandLine configure = CMakeCommand.configure(buildInfo.sourceDirectory(), buildInfo.buildDirectory(), buildInfo.buildType(), buildInfo.cacheVariables());
             if (!run(configure, buildInfo.sourceDirectory(), context, buildProgress)) {
                 return false;
             }

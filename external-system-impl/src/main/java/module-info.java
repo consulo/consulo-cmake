@@ -4,6 +4,7 @@
 module consulo.cmake.external.system.impl {
     requires transitive consulo.cmake;
     requires consulo.external.system.api;
+    requires consulo.ide.api;
     requires consulo.execution.debugger.dap;
     requires consulo.nativeDev.debugger.api;
     requires consulo.nativeDev.profiler.api;

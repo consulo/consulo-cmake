@@ -21,6 +21,7 @@ import consulo.process.cmd.GeneralCommandLine;
 import jakarta.annotation.Nullable;
 
 import java.io.File;
+import java.util.Map;
 
 /**
  * @author VISTALL
@@ -32,12 +33,14 @@ public final class CMakeCommand {
     private CMakeCommand() {
     }
 
-    public static GeneralCommandLine configure(File sourceDirectory, File buildDirectory, String buildType) {
+    public static GeneralCommandLine configure(File sourceDirectory, File buildDirectory, String buildType, Map<String, String> cacheVariables) {
         GeneralCommandLine commandLine = new GeneralCommandLine(CMakeConstants.CMAKE_EXECUTABLE)
             .withParameters("-S", sourceDirectory.getAbsolutePath(),
                 "-B", buildDirectory.getAbsolutePath(),
                 "-DCMAKE_BUILD_TYPE=" + buildType)
             .withWorkDirectory(sourceDirectory.getAbsolutePath());
+        // the user's variables come after the build type, so a CMAKE_BUILD_TYPE of theirs wins
+        cacheVariables.forEach((name, value) -> commandLine.addParameter("-D" + name + "=" + value));
         for (CMakeConfigureContributor contributor : CMakeConfigureContributor.EP_NAME.getExtensionList()) {
             contributor.contribute(commandLine);
         }

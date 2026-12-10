@@ -23,6 +23,7 @@ import consulo.externalSystem.model.task.TaskData;
 import consulo.externalSystem.model.task.ExternalSystemTaskId;
 import consulo.externalSystem.model.task.ExternalSystemTaskNotificationEvent;
 import consulo.externalSystem.model.task.ExternalSystemTaskNotificationListener;
+import consulo.externalSystem.issue.BuildIssueException;
 import consulo.externalSystem.rt.model.ExternalSystemException;
 import consulo.externalSystem.rt.model.ExternalSystemSourceType;
 import consulo.externalSystem.service.project.ExternalSystemProjectResolver;
@@ -65,6 +66,9 @@ public class CMakeProjectResolver implements ExternalSystemProjectResolver<CMake
                                                     @Nullable CMakeExecutionSettings settings,
                                                     ExternalSystemTaskNotificationListener listener)
         throws ExternalSystemException, IllegalArgumentException, IllegalStateException {
+        // the platform does not start the task for the listeners: without it the Sync view drops the output and the failure
+        listener.onStart(id);
+
         File sourceDir = CMakeProjectPaths.getSourceDir(projectPath);
         File buildDir = CMakeProjectPaths.getBuildDir(sourceDir, settings != null ? settings.getBuildDirectory() : null);
 
@@ -78,7 +82,7 @@ public class CMakeProjectResolver implements ExternalSystemProjectResolver<CMake
 
         if (!isPreviewMode) {
             notify(listener, id, CMakeLocalize.statusConfiguring().get());
-            runCMake(sourceDir, buildDir, getBuildType(settings), listener, id);
+            runCMake(sourceDir, buildDir, projectPath, getBuildType(settings), settings != null ? settings.getCacheVariables() : Map.of(), listener, id);
         }
 
         notify(listener, id, CMakeLocalize.statusReadingStructure().get());
@@ -113,7 +117,9 @@ public class CMakeProjectResolver implements ExternalSystemProjectResolver<CMake
 
     private void runCMake(File sourceDir,
                           File buildDir,
+                          String linkedProjectPath,
                           String buildType,
+                          Map<String, String> cacheVariables,
                           ExternalSystemTaskNotificationListener listener,
                           ExternalSystemTaskId id) throws ExternalSystemException {
         try {
@@ -123,11 +129,16 @@ public class CMakeProjectResolver implements ExternalSystemProjectResolver<CMake
             throw new ExternalSystemException(CMakeLocalize.errorCannotCreateBuildDir(e.getMessage()).get());
         }
 
-        GeneralCommandLine commandLine = CMakeCommand.configure(sourceDir, buildDir, buildType);
+        GeneralCommandLine commandLine = CMakeCommand.configure(sourceDir, buildDir, buildType, cacheVariables);
 
+        // kept to read what cmake asks for, should it fail
+        StringBuilder output = new StringBuilder();
         int exitCode;
         try {
-            exitCode = myRunner.run(commandLine, id, listener);
+            exitCode = myRunner.run(commandLine, (text, stdout) -> {
+                output.append(text);
+                listener.onTaskOutput(id, text, stdout);
+            }, () -> false);
         }
         catch (ExecutionException e) {
             throw new ExternalSystemException(CMakeLocalize.errorFailedRunCmake(e.getMessage()).get());
@@ -136,7 +147,12 @@ public class CMakeProjectResolver implements ExternalSystemProjectResolver<CMake
             throw new ExternalSystemException(CMakeLocalize.errorCmakeCancelled().get());
         }
         if (exitCode != 0) {
-            throw new ExternalSystemException(CMakeLocalize.errorCmakeExitCode(exitCode).get());
+            String message = CMakeLocalize.errorCmakeExitCode(exitCode).get();
+            CMakeConfigureOutput.Result result = CMakeConfigureOutput.read(output.toString(), sourceDir, cacheVariables);
+            if (!result.suggestions().isEmpty()) {
+                throw new BuildIssueException(new CMakeConfigureIssue(linkedProjectPath, message, result));
+            }
+            throw new ExternalSystemException(message);
         }
     }
 

@@ -19,6 +19,7 @@ import jakarta.annotation.Nullable;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -60,7 +61,8 @@ public class CMakeManager implements ExternalSystemAutoImportAware,
             CMakeProjectSettings projectSettings = settings.getLinkedProjectSettings(projectPath);
             String buildDir = projectSettings != null ? projectSettings.getBuildDirectory() : null;
             String buildType = projectSettings != null ? projectSettings.getBuildTypeOrDefault() : CMakeProjectSettings.DEFAULT_BUILD_TYPE;
-            return new CMakeExecutionSettings(projectPath, buildDir, buildType);
+            Map<String, String> cacheVariables = projectSettings != null ? projectSettings.getCacheVariables() : Map.of();
+            return new CMakeExecutionSettings(projectPath, buildDir, buildType, cacheVariables);
         };
     }
 

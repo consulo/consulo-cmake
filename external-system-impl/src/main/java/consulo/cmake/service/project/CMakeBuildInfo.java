@@ -20,18 +20,20 @@ import consulo.cmake.setting.CMakeSettings;
 import consulo.project.Project;
 
 import java.io.File;
+import java.util.Map;
 
 /**
  * @author VISTALL
  * @since 2026-10-10
  */
-public record CMakeBuildInfo(File sourceDirectory, File buildDirectory, String buildType) {
+public record CMakeBuildInfo(File sourceDirectory, File buildDirectory, String buildType, Map<String, String> cacheVariables) {
     public static CMakeBuildInfo of(Project project, String linkedProjectPath) {
         CMakeProjectSettings settings = CMakeSettings.getInstance(project).getLinkedProjectSettings(linkedProjectPath);
         File sourceDirectory = CMakeProjectPaths.getSourceDir(linkedProjectPath);
         File buildDirectory = CMakeProjectPaths.getBuildDir(sourceDirectory, settings != null ? settings.getBuildDirectory() : null);
         String buildType = settings != null ? settings.getBuildTypeOrDefault() : CMakeProjectSettings.DEFAULT_BUILD_TYPE;
-        return new CMakeBuildInfo(sourceDirectory, buildDirectory, buildType);
+        Map<String, String> cacheVariables = settings != null ? Map.copyOf(settings.getCacheVariables()) : Map.of();
+        return new CMakeBuildInfo(sourceDirectory, buildDirectory, buildType, cacheVariables);
     }
 
     public boolean isConfigured() {

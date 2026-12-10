@@ -86,7 +86,7 @@ public class CMakeDebugRunner extends DefaultProgramRunner {
         FileDocumentManager.getInstance().saveAllDocuments();
 
         String pipeName = CMakeDebuggerPipe.createName();
-        GeneralCommandLine commandLine = CMakeCommand.configure(buildInfo.sourceDirectory(), buildInfo.buildDirectory(), buildInfo.buildType())
+        GeneralCommandLine commandLine = CMakeCommand.configure(buildInfo.sourceDirectory(), buildInfo.buildDirectory(), buildInfo.buildType(), buildInfo.cacheVariables())
             .withParameters("--debugger", "--debugger-pipe", pipeName);
 
         ProcessHandler cmakeProcess = project.getApplication().getInstance(ProcessHandlerBuilderFactory.class)
