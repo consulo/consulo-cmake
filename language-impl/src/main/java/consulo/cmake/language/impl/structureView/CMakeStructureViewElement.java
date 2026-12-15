@@ -1,5 +1,10 @@
 package consulo.cmake.language.impl.structureView;
 
+import consulo.annotation.access.RequiredReadAction;
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
 import consulo.cmake.utils.CMakeIFWHILEcheck;
 import consulo.cmake.utils.CMakePSITreeSearch;
 import consulo.cmake.utils.CMakeVarStringUtil;
@@ -34,18 +39,14 @@ public abstract class CMakeStructureViewElement
   }
 
   @Override
-  public void navigate(boolean requestFocus) {
-    element.navigate(requestFocus);
+  public Coroutine<NavigationRequest, NavigationResult> navigateAsync() {
+    return element.navigateAsync();
   }
 
   @Override
-  public boolean canNavigate() {
-    return element.canNavigate();
-  }
-
-  @Override
-  public boolean canNavigateToSource() {
-    return element.canNavigateToSource();
+  @RequiredReadAction
+  public NavigateOptions calcNavigateOptions() {
+    return element.calcNavigateOptions();
   }
 
   @Nonnull

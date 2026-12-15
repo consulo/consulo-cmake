@@ -1,5 +1,9 @@
 package consulo.cmake.language.impl.structureView;
 
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.Navigatable;
 import consulo.cmake.utils.CMakePSITreeSearch;
 import consulo.cmake.utils.CMakePlusPDC;
 import consulo.fileEditor.structureView.tree.TreeElement;
@@ -16,10 +20,11 @@ abstract class FunMacroBase extends CMakeStructureViewElement {
   }
 
   @Override
-  public void navigate(boolean requestFocus) {
-    NavigatablePsiElement name = CMakePSITreeSearch.getFunMacroNameElement(element);
-    name = (name != null) ? name : element;
-    name.navigate(requestFocus);
+  public Coroutine<NavigationRequest, NavigationResult> navigateAsync() {
+    return Navigatable.navigationTo(request -> {
+      NavigatablePsiElement name = CMakePSITreeSearch.getFunMacroNameElement(element);
+      return (name != null) ? name : element;
+    });
   }
 
   @Override
